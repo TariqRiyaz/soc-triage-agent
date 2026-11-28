@@ -11,7 +11,7 @@ It comes with an **evaluation harness** that scores the agent against labelled a
 Requires Python 3.10+.
 
 ```bash
-git clone https://github.com/<your-username>/soc-triage-agent.git
+git clone https://github.com/TariqRiyaz/soc-triage-agent.git
 cd soc-triage-agent
 pip install -r requirements.txt
 
