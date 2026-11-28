@@ -2,7 +2,7 @@
 
 An AI agent that triages security alerts the way a Tier 1 SOC analyst would. It looks up threat intelligence, searches Windows logs, decides whether an alert is **BENIGN**, **SUSPICIOUS** or **MALICIOUS**, maps it to MITRE ATT&CK, and recommends an action. Risky actions such as disabling an account **require human approval**.
 
-It comes with an **evaluation harness** that scores the agent against labelled alerts, and a **CI pipeline** that fails the build if accuracy drops.
+It comes with an **evaluation harness** that scores the agent against labelled alerts.
 
 **No API key needed.** It runs with a deterministic mock model out of the box, or with a real open-source model running locally through [Ollama](https://ollama.com).
 
