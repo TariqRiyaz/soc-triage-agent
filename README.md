@@ -51,69 +51,11 @@ Real models are less predictable than the mock, which is exactly what the evals 
 
 ## How it works
 
-```mermaid
-flowchart TB
-    subgraph SOC["SOC environment"]
-        SIEM["SIEM alert<br/>e.g. 40 failed logins on DC01<br/>from 203.0.113.7"]
-        ANALYST(["Human analyst"])
-    end
+<p align="center">
+  <img src="docs/images/soc-triage-agent-architecture.jpg" alt="SOC Triage Agent architecture diagram" width="1400">
+</p>
 
-    subgraph AGENT["Agent loop · triage/agent.py"]
-        LOOP["run_agent()<br/>messages list = memory<br/>step limit: 8"]
-        GATE{"execute_tool()<br/>safety gate"}
-        PARSE["parse_verdict()<br/>validate JSON<br/>max 2 retries"]
-    end
-
-    subgraph BRAIN["LLM backend · triage/llm.py"]
-        IFACE["chat(system, messages, tools)"]
-        MOCK["MockLLM<br/>rule-based playbook<br/>deterministic, for CI"]
-        OLLAMA["OllamaLLM<br/>local model, e.g. llama3.1:8b<br/>no API key"]
-    end
-
-    subgraph TOOLS["Tools · triage/tools.py"]
-        INTEL["threat_intel_lookup<br/>READ"]
-        LOGS["search_logs<br/>READ · 4624 / 4625"]
-        DISABLE["disable_account<br/>WRITE"]
-    end
-
-    subgraph DATA["Simulated data · triage/data/"]
-        TI[("threat_intel.json")]
-        WL[("logs.json")]
-    end
-
-    OUT["Verdict JSON<br/>BENIGN · SUSPICIOUS · MALICIOUS<br/>+ MITRE ATT&CK + evidence + action"]
-
-    subgraph QA["Quality control"]
-        CASES[("evals/cases.json<br/>9 labelled alerts")]
-        EVAL["evals/run_evals.py<br/>accuracy · precision · recall<br/>tools check · safety check"]
-        TESTS["tests/test_agent.py<br/>10 tests, scripted fake LLM"]
-        CI{{"GitHub Actions<br/>fail if accuracy below 0.9"}}
-    end
-
-    SIEM --> LOOP
-    LOOP -- "conversation + tool specs" --> IFACE
-    IFACE --- MOCK
-    IFACE --- OLLAMA
-    IFACE -- "tool request" --> GATE
-    IFACE -- "final answer" --> PARSE
-    PARSE -- "invalid: correction message" --> LOOP
-    PARSE -- "valid" --> OUT
-    GATE -- "read: runs freely" --> INTEL
-    GATE -- "read: runs freely" --> LOGS
-    GATE -- "write: needs approval" --> ANALYST
-    ANALYST -- "approved" --> DISABLE
-    ANALYST -. "denied by default" .-> LOOP
-    INTEL --> TI
-    LOGS --> WL
-    INTEL -- "result appended" --> LOOP
-    LOGS -- "result appended" --> LOOP
-    DISABLE -- "result appended" --> LOOP
-    OUT --> ANALYST
-    CASES --> EVAL
-    EVAL -- "runs" --> LOOP
-    TESTS --> CI
-    EVAL --> CI
-```
+<p align="center"><em>From alert intake to a human-approved, evidence-backed verdict.</em></p>
 
 | File | What it does |
 |---|---|
