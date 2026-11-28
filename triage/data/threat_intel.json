@@ -1,0 +1,9 @@
+{
+  "203.0.113.7":    {"malicious": true,  "summary": "Tor exit node; 312 abuse reports for brute force"},
+  "198.51.100.23":  {"malicious": true,  "summary": "Mass scanner; 1,045 reports for port scanning and brute force"},
+  "192.0.2.44":     {"malicious": true,  "summary": "Botnet node; 87 reports for credential stuffing"},
+  "10.0.0.15":      {"malicious": false, "summary": "Internal backup server (asset inventory)"},
+  "10.0.0.50":      {"malicious": false, "summary": "Authorised internal vulnerability scanner (asset inventory)"},
+  "update-check-cdn.example": {"malicious": true, "summary": "Known command-and-control domain (threat feed)"},
+  "updates.microsoft.com":    {"malicious": false, "summary": "Legitimate Microsoft update domain"}
+}
