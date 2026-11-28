@@ -6,7 +6,7 @@
 
 An open-source **Python cybersecurity and SOC automation** project that triages security alerts like a Tier 1 SOC analyst. It performs threat intelligence lookups, searches simulated Windows security logs, classifies alerts as **BENIGN**, **SUSPICIOUS**, or **MALICIOUS**, maps findings to **MITRE ATT&CK**, and recommends a response. Risky actions such as disabling an account **require human approval**.
 
-It comes with an **evaluation harness** that scores the agent against labelled alerts, and a **CI pipeline** that fails the build if accuracy drops.
+It comes with an **evaluation harness** that scores the agent against labelled alerts.
 
 **No API key needed.** It runs with a deterministic mock model out of the box, or with a real open-source model running locally through [Ollama](https://ollama.com).
 
