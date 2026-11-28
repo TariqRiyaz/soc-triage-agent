@@ -122,7 +122,7 @@ The mock scores 100% because it is scripted. Its job is to prove the loop, tools
 - Threat intel and logs are simulated. All IP addresses are from reserved documentation ranges (RFC 5737).
 - Tool outputs are not yet defended against prompt injection. That is the focus of the next stage.
 
-This is a portfolio and educational project, not a production-ready security control. Production integrations would need authentication, authorization, audit logging, input validation, rate limiting, secret management, and deployment-specific approval controls.
+**This is a portfolio and educational project, not a production-ready security control. Production integrations would need authentication, authorization, audit logging, input validation, rate limiting, secret management, and deployment-specific approval controls.**
 
 ## Contributing and security
 
