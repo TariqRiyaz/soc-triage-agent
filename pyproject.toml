@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "soc-triage-agent"
+version = "0.1.0"
+description = "A safety-gated SOC alert triage agent with threat intelligence and MITRE ATT&CK mapping."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Tariq Riyaz" }]
+keywords = [
+  "cybersecurity",
+  "security operations",
+  "SOC",
+  "SIEM",
+  "incident response",
+  "threat intelligence",
+  "MITRE ATT&CK",
+  "LLM agents",
+  "tool calling",
+  "human-in-the-loop",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[project.scripts]
+soc-triage = "triage.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["triage*", "evals*"]
+
+[tool.setuptools.package-data]
+triage = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
