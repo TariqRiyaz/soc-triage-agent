@@ -65,6 +65,38 @@ python -m evals.run_evals --llm ollama --threshold 0
 
 Real models are less predictable than the mock, which is exactly what the evals are for. Compare `evals/results/latest_mock.json` with `latest_ollama.json`.
 
+## Use the tools from any AI app (MCP server)
+
+The agent's read-only investigation tools are also available through an **MCP server**. MCP (Model Context Protocol) is an open standard that lets AI applications discover and use tools without custom integrations.
+
+| Tool | What it does |
+|---|---|
+| `threat_intel_lookup` | Checks whether an IP address or domain is known to be malicious |
+| `search_logs` | Finds simulated Windows security events for an IP, including 4624 and 4625 |
+
+`disable_account` is deliberately **not exposed over MCP**. Actions that change systems remain inside the agent, behind its human-approval gate. MCP inputs are validated, and audit logs are written to stderr so stdio protocol messages remain clean.
+
+```bash
+python -m pip install -e ".[mcp]"  # optional when not using the [dev] install
+python -m triage.mcp_client
+python -m triage.mcp_server
+npx @modelcontextprotocol/inspector python -m triage.mcp_server
+```
+
+To connect Claude Desktop, add the following to `claude_desktop_config.json` and restart the app:
+
+```json
+{
+  "mcpServers": {
+    "soc-triage": {
+      "command": "python3",
+      "args": ["-m", "triage.mcp_server"],
+      "env": { "PYTHONPATH": "/full/path/to/soc-triage-agent" }
+    }
+  }
+}
+```
+
 ## Installation and CLI
 
 The project is packaged with `pyproject.toml`, so the command-line interface can also be installed as `soc-triage`:
@@ -79,16 +111,18 @@ The package also exposes a `soc-triage` console script when your Python Scripts 
 ## How it works
 
 <p align="center">
-  <img src="docs/images/soc-triage-agent-architecture.jpg" alt="SOC Triage Agent architecture diagram" width="1400">
+  <img src="docs/images/soc-triage-agent-mcp-architecture.png" alt="SOC Triage Agent architecture including the MCP server and read-only tool sharing" width="1400">
 </p>
 
-<p align="center"><em>From alert intake to a human-approved, evidence-backed verdict.</em></p>
+<p align="center"><em>From alert intake to a human-approved verdict, with read-only investigation tools safely shared over MCP.</em></p>
 
 | File | What it does |
 |---|---|
 | `triage/agent.py` | The agent loop, human approval, step limit, JSON validation and retry |
 | `triage/llm.py` | One interface, two backends: `MockLLM` and `OllamaLLM` |
 | `triage/tools.py` | Tools, their descriptions and their risk level (read or write) |
+| `triage/mcp_server.py` | MCP server exposing only the read-only investigation tools |
+| `triage/mcp_client.py` | Demo MCP client that discovers and calls the server tools |
 | `triage/data/` | Simulated threat intel and Windows logs |
 | `evals/` | Labelled cases and the evaluation runner |
 | `tests/` | Unit tests for the loop using a scripted fake model |
@@ -101,6 +135,7 @@ The package also exposes a `soc-triage` console script when your Python Scripts 
 - **Read vs write tools.** Lookups run freely. Anything that changes a system needs human approval, and the default approver denies.
 - **Structured output.** The final answer must be JSON with a fixed set of verdicts. Invalid answers get a correction message and up to 2 retries.
 - **Step limit.** The loop stops after 8 steps, so a confused model can't loop forever.
+- **MCP least privilege.** Only read-only tools are shared with external AI applications; write actions stay behind the agent's approval gate.
 - **Evals as a regression gate.** CI fails if verdict accuracy falls below 90%.
 
 ## Evaluation

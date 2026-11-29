@@ -150,6 +150,14 @@ It makes outputs more consistent, which matters for a classification task and fo
 **Precision or recall: which matters more here?**
 Usually recall, because missing a real attack is worse than a false alarm. But very low precision causes alert fatigue, and then analysts start ignoring alerts. So I track both.
 
+## MCP: sharing read-only tools with any AI app
+
+The project also exposes the investigation tools through an **MCP (Model Context Protocol) server**. An MCP client can discover the available tools and call them over the stdio transport without custom integration code.
+
+The server in `triage/mcp_server.py` shares only `threat_intel_lookup` and `search_logs`. `disable_account` is deliberately excluded because an external client must not bypass the agent's human-approval gate. Inputs are validated before lookup, and audit messages go to stderr so they cannot corrupt the MCP protocol on stdout.
+
+The test suite covers tool discovery, threat-intelligence lookup, Windows event search, invalid-input rejection, and a separate-process stdio connection. The demo client is available with `python -m triage.mcp_client`.
+
 **How would you make the eval set better?**
 More cases, including hard ones: ambiguous alerts, internal IPs that are actually compromised, and alerts with conflicting evidence. Labels should come from real analysts, cases should be sampled from real alert distributions, and I'd add an LLM-as-judge to score the quality of the evidence, not just the label.
 
